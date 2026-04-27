@@ -6,41 +6,51 @@
 
 
     <meta charset="UTF-8">
-    <title>Influencer Tycoon PRO</title>
+    <title>Influencer Tycoon: Platform Wars</title>
     <link rel="stylesheet" href="style.css">
 
 
 
-    <div class="container" id="main-card">
-        <h1>📱 Influencer Agency <span id="tier-name">Newbie</span></h1>
-        
-        <div class="stats-board">
-            <p>Duit: RM<span id="money">0</span></p>
-            <p>Followers: <span id="followers">0</span></p>
-            <p>Multiplier: x<span id="multiplier">1</span></p>
+    <div class="container">
+        <div class="header">
+            <h1>🚀  Influencer Agency Newbie <span id="tier-name">V2.0</span></h1>
+            <div class="main-stats">
+                <div>💰 RM<span id="money">0</span></div>
+                <div>✨ Multiplier: x<span id="multiplier">1</span></div>
+            </div>
         </div>
 
-        <div id="event-box" class="event-hidden"></div>
-
-        <div class="actions">
-            <button onclick="manualClick()" class="btn-main">📸 Tangkap Gambar (+1)</button>
-            <button onclick="sellFollowers()" class="btn-sell">🤝 Cari Sponsor (RM1 / 5 Follower)</button>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('youtube')">🔴 YouTube</button>
+            <button class="tab-btn" onclick="openTab('twitch')">🟣 Twitch</button>
         </div>
 
-        <div class="upgrade-section">
-            <h3>Upah Talent</h3>
-            <div id="shop"></div>
+        <div id="youtube" class="tab-content active">
+            <div class="platform-header yt">
+                <h3>YouTube Studio</h3>
+                <p>Subscribers: <span id="yt-subs">0</span></p>
+            </div>
+            <button onclick="recordVideo()" class="btn-action yt-btn">📹 Rakam Video (+5 Subs)</button>
+            <div class="shop-container" id="yt-shop"></div>
         </div>
 
-        <div class="prestige-section" id="prestige-div" style="display:none;">
-            <hr>
-            <button onclick="doPrestige()" class="btn-prestige">✨ REBIRTH (Reset untuk +1 Multiplier)</button>
-            <p><small>Perlu 10,000 Followers untuk Rebirth</small></p>
+        <div id="twitch" class="tab-content">
+            <div class="platform-header tw">
+                <h3>Twitch Dashboard</h3>
+                <p>Followers: <span id="tw-subs">0</span></p>
+            </div>
+            <button onclick="startStream()" class="btn-action tw-btn">🎮 Start Stream (+5 Followers)</button>
+            <div class="shop-container" id="tw-shop"></div>
         </div>
 
-        <div class="footer-buttons">
-            <button onclick="saveGame()">💾 Save</button>
-            <button onclick="resetGame()" style="background:#ff4757">🗑️ Reset Total</button>
+        <div id="event-notification" class="hidden"></div>
+
+        <div class="footer">
+            <button onclick="doPrestige()" class="btn-prestige">✨ REBIRTH (10k Total Fans)</button>
+            <div class="save-controls">
+                <button onclick="saveGame()">💾 Save</button>
+                <button onclick="resetGame()">🗑️ Reset</button>
+            </div>
         </div>
     </div>
 

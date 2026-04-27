@@ -1,147 +1,133 @@
-// --- INITIAL DATA ---
-let defaultData = {
+// --- DATA PEMAIN ---
+let gameData = {
     money: 0,
-    followers: 0,
     multiplier: 1,
-    talents: [
-        { id: 0, name: "TikTok Dancer", cost: 50, power: 1, count: 0 },
-        { id: 1, name: "Pro Gamer", cost: 250, power: 10, count: 0 },
-        { id: 2, name: "Tech Reviewer", cost: 1000, power: 50, count: 0 }
+    ytSubs: 0,
+    twSubs: 0,
+    ytItems: [
+        { id: 0, name: "Video Editor Pro", cost: 100, power: 2, count: 0 },
+        { id: 1, name: "Content House", cost: 1500, power: 25, count: 0 }
+    ],
+    twItems: [
+        { id: 0, name: "Top Tier PC", cost: 150, power: 3, count: 0 },
+        { id: 1, name: "Stream Moderator", cost: 2000, power: 40, count: 0 }
     ]
 };
 
-let gameData = JSON.parse(JSON.stringify(defaultData));
+// --- TABS LOGIC ---
+function openTab(tabName) {
+    let contents = document.querySelectorAll('.tab-content');
+    let buttons = document.querySelectorAll('.tab-btn');
+    
+    contents.forEach(c => c.classList.remove('active'));
+    buttons.forEach(b => b.classList.remove('active'));
 
-// --- 1. AUTO SAVE & LOAD ---
-function saveGame() {
-    localStorage.setItem("influencerTycoonSave", JSON.stringify(gameData));
+    document.getElementById(tabName).classList.add('active');
+    event.currentTarget.classList.add('active');
 }
 
-function loadGame() {
-    let saved = localStorage.getItem("influencerTycoonSave");
-    if (saved) {
-        gameData = JSON.parse(saved);
-        renderShop();
-        updateUI();
-    }
-}
-
-// --- 2. GAME LOGIC ---
-function manualClick() {
-    gameData.followers += (1 * gameData.multiplier);
+// --- CORE ACTIONS ---
+function recordVideo() {
+    gameData.ytSubs += (5 * gameData.multiplier);
     updateUI();
 }
 
-function sellFollowers() {
-    if (gameData.followers >= 5) {
-        let profit = Math.floor(gameData.followers / 5) * gameData.multiplier;
-        gameData.money += profit;
-        gameData.followers = 0;
+function startStream() {
+    gameData.twSubs += (5 * gameData.multiplier);
+    updateUI();
+}
+
+function buyItem(type, id) {
+    let items = (type === 'yt') ? gameData.ytItems : gameData.twItems;
+    let item = items[id];
+
+    if (gameData.money >= item.cost) {
+        gameData.money -= item.cost;
+        item.count++;
+        item.cost = Math.floor(item.cost * 1.6);
         updateUI();
     }
 }
 
-function buyTalent(id) {
-    let t = gameData.talents[id];
-    if (gameData.money >= t.cost) {
-        gameData.money -= t.cost;
-        t.count++;
-        t.cost = Math.floor(t.cost * 1.5);
-        renderShop();
-        updateUI();
-    }
+// --- INCOME SYSTEM ---
+setInterval(() => {
+    // YouTube menjana AdSense (RM)
+    let ytPower = gameData.ytItems.reduce((acc, i) => acc + (i.count * i.power), 0);
+    gameData.ytSubs += (ytPower * gameData.multiplier);
+    gameData.money += Math.floor(gameData.ytSubs / 100); // 100 subs = RM1 setiap saat
+
+    // Twitch menjana Donations (RM)
+    let twPower = gameData.twItems.reduce((acc, i) => acc + (i.count * i.power), 0);
+    gameData.twSubs += (twPower * gameData.multiplier);
+    gameData.money += Math.floor(gameData.twSubs / 50); // 50 followers = RM1 setiap saat (Twitch lebih lumayan)
+
+    updateUI();
+}, 1000);
+
+// --- UI UPDATES ---
+function updateUI() {
+    document.getElementById('money').innerText = Math.floor(gameData.money);
+    document.getElementById('multiplier').innerText = gameData.multiplier;
+    document.getElementById('yt-subs').innerText = gameData.ytSubs;
+    document.getElementById('tw-subs').innerText = gameData.twSubs;
+
+    renderShop('yt', 'yt-shop');
+    renderShop('tw', 'tw-shop');
 }
 
-// --- 3. RANDOM EVENTS ---
-function triggerRandomEvent() {
-    const eventBox = document.getElementById('event-box');
-    let chance = Math.random();
+function renderShop(type, containerId) {
+    let items = (type === 'yt') ? gameData.ytItems : gameData.twItems;
+    let container = document.getElementById(containerId);
+    container.innerHTML = "";
 
-    if (chance > 0.85) { // 15% chance viral
-        gameData.followers += 500;
-        showEvent("VIRAL! Video masuk FYP (+500 Follower)", "event-viral");
-    } else if (chance < 0.05) { // 5% chance kena cancel
-        gameData.followers = Math.floor(gameData.followers * 0.8);
-        showEvent("CANCELLED! Anda tersalah cakap (-20% Follower)", "event-cancel");
-    }
-}
-
-function showEvent(msg, className) {
-    const box = document.getElementById('event-box');
-    box.innerText = msg;
-    box.className = className;
-    setTimeout(() => { box.className = "event-hidden"; }, 4000);
-}
-
-// --- 4. PRESTIGE SYSTEM ---
-function doPrestige() {
-    if (gameData.followers >= 10000) {
-        gameData.multiplier += 1;
-        gameData.money = 0;
-        gameData.followers = 0;
-        gameData.talents = JSON.parse(JSON.stringify(defaultData.talents)); // Reset talents
-        renderShop();
-        updateUI();
-        alert("Tahniah! Agency anda kini lebih berpengaruh!");
-    }
-}
-
-// --- 5. VISUAL UPDATES (TIER) ---
-function updateVisuals() {
-    let body = document.getElementById('game-body');
-    let card = document.getElementById('main-card');
-    let tier = document.getElementById('tier-name');
-
-    if (gameData.money > 5000) {
-        card.className = "container tier-gold";
-        tier.innerText = "Gold Agency";
-    } else if (gameData.multiplier > 1) {
-        card.className = "container tier-pro";
-        tier.innerText = "Elite Agency";
-    }
-    
-    // Papar butang prestige jika cukup syarat
-    document.getElementById('prestige-div').style.display = (gameData.followers >= 10000) ? "block" : "none";
-}
-
-// --- UI RENDERING ---
-function renderShop() {
-    const shop = document.getElementById('shop');
-    shop.innerHTML = "";
-    gameData.talents.forEach(t => {
-        shop.innerHTML += `
-            <div class="shop-item">
-                <div><strong>${t.name}</strong> (x${t.count})<br><small>Kos: RM${t.cost}</small></div>
-                <button onclick="buyTalent(${t.id})" ${gameData.money < t.cost ? 'disabled' : ''}>Upah</button>
-            </div>`;
+    items.forEach((item, index) => {
+        container.innerHTML += `
+            <div class="shop-item ${type}-item">
+                <div>
+                    <strong>${item.name}</strong> (x${item.count})<br>
+                    <small>Kos: RM${item.cost} | +${item.power} fans/s</small>
+                </div>
+                <button onclick="buyItem('${type}', ${index})" ${gameData.money < item.cost ? 'disabled' : ''}>Upah</button>
+            </div>
+        `;
     });
 }
 
-function updateUI() {
-    document.getElementById('money').innerText = gameData.money;
-    document.getElementById('followers').innerText = gameData.followers;
-    document.getElementById('multiplier').innerText = gameData.multiplier;
-    updateVisuals();
-    renderShop();
+// --- SAVE SYSTEM ---
+function saveGame() {
+    localStorage.setItem("mogulSave", JSON.stringify(gameData));
+}
+
+function loadGame() {
+    let saved = localStorage.getItem("mogulSave");
+    if (saved) gameData = JSON.parse(saved);
+    updateUI();
 }
 
 function resetGame() {
-    if(confirm("Padam semua progress?")) {
-        gameData = JSON.parse(JSON.stringify(defaultData));
-        saveGame();
+    if(confirm("Padam semua data?")) {
+        localStorage.clear();
         location.reload();
     }
 }
 
-// --- ENGINE ---
-setInterval(() => {
-    let autoGain = 0;
-    gameData.talents.forEach(t => { autoGain += (t.count * t.power); });
-    gameData.followers += (autoGain * gameData.multiplier);
-    updateUI();
-}, 1000);
-
-setInterval(triggerRandomEvent, 10000); // Check event setiap 10 saat
-setInterval(saveGame, 15000); // Auto-save setiap 15 saat
+function doPrestige() {
+    let totalFans = gameData.ytSubs + gameData.twSubs;
+    if (totalFans >= 10000) {
+        gameData.multiplier += 1;
+        gameData.money = 0;
+        gameData.ytSubs = 0;
+        gameData.twSubs = 0;
+        // Reset item counts
+        gameData.ytItems.forEach(i => { i.count = 0; i.cost = 100; });
+        gameData.twItems.forEach(i => { i.count = 0; i.cost = 150; });
+        saveGame();
+        alert("REBIRTH BERJAYA! Anda kini lebih viral!");
+        updateUI();
+    } else {
+        alert("Perlu 10,000 jumlah peminat (YT + Twitch) untuk Rebirth!");
+    }
+}
 
 window.onload = loadGame;
+setInterval(saveGame, 30000); // Auto-save setiap 30 saat
